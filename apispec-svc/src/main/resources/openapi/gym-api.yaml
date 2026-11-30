@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: Gym API
+  description: Implemented by gym-svc.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+paths:
+  /trainings:
+    post:
+      operationId: createTraining
+      summary: Add or remove a training for a trainer
+      tags: [Trainings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTrainingRequest'
+      responses:
+        '200':
+          description: Training processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingResponse'
+        '400':
+          $ref: './common.yaml#/components/responses/BadRequest'
+        '500':
+          $ref: './common.yaml#/components/responses/InternalError'
+        '503':
+          $ref: './common.yaml#/components/responses/ServiceUnavailable'
+components:
+  schemas:
+    TrainingType:
+      type: string
+      enum: [YOGA, BJJ, UPPER_BODY, LOWER_BODY, CORE]
+
+    CreateTrainingRequest:
+      type: object
+      required: [trainerId, trainingType, action, datetime]
+      properties:
+        trainerId:
+          type: string
+          minLength: 1
+          example: trainer-42
+        trainingType:
+          $ref: '#/components/schemas/TrainingType'
+        action:
+          $ref: './common.yaml#/components/schemas/Action'
+        datetime:
+          type: string
+          format: date-time
+          example: '2026-12-01T18:00:00Z'
+
+    TrainingResponse:
+      type: object
+      required: [trainingId, trainerId, trainingType, action, datetime, durationMinutes]
+      properties:
+        trainingId:
+          type: string
+          format: uuid
+        trainerId:
+          type: string
+        trainingType:
+          $ref: '#/components/schemas/TrainingType'
+        action:
+          $ref: './common.yaml#/components/schemas/Action'
+        datetime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          example: 60

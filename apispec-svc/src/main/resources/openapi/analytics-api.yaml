@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: Analytics API
+  description: Implemented by analytics-svc, called by gym-svc.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8082
+paths:
+  /training-logs:
+    post:
+      operationId: logTraining
+      summary: Add or subtract training minutes for a trainer in a month (UTC)
+      tags: [TrainingLogs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogTrainingRequest'
+      responses:
+        '200':
+          description: Updated monthly total for the trainer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainerMonthlySummary'
+        '400':
+          $ref: './common.yaml#/components/responses/BadRequest'
+        '500':
+          $ref: './common.yaml#/components/responses/InternalError'
+        '503':
+          $ref: './common.yaml#/components/responses/ServiceUnavailable'
+components:
+  schemas:
+    LogTrainingRequest:
+      type: object
+      required: [trainerId, action, datetime, duration]
+      properties:
+        trainerId:
+          type: string
+          minLength: 1
+          example: trainer-42
+        action:
+          $ref: './common.yaml#/components/schemas/Action'
+        datetime:
+          type: string
+          format: date-time
+          example: '2026-12-01T18:00:00Z'
+        duration:
+          type: integer
+          minimum: 1
+          description: Duration in minutes
+          example: 60
+
+    TrainerMonthlySummary:
+      type: object
+      required: [trainerId, year, month, totalMinutes]
+      properties:
+        trainerId:
+          type: string
+        year:
+          type: integer
+          example: 2026
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 12
+        totalMinutes:
+          type: integer
+          example: 150

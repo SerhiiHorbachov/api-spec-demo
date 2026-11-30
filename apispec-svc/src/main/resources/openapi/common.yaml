@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Shared definitions
+  description: Schemas reused by every API in this catalogue.
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Action:
+      type: string
+      enum: [add, remove]
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: "trainerId: must not be null"
+
+  responses:
+    BadRequest:
+      description: The request is invalid (missing or malformed field)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: The service, or a service it depends on, is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

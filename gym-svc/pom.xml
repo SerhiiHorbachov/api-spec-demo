@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.tokenkeepers</groupId>
+    <artifactId>gym-svc</artifactId>
+    <version>0.0.1</version>
+    <description>PROVIDER of gym-api.yaml and CONSUMER of analytics-api.yaml</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- Pinned independently from analytics-svc -->
+        <apispec.version>1.0.0</apispec.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
+        <apispec.dir>${project.build.directory}/apispec</apispec.dir>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 1. Take the catalogue jar from ~/.m2 and unpack the YAML files into target/apispec -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>unpack-apispec</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>com.tokenkeepers</groupId>
+                                    <artifactId>apispec-svc</artifactId>
+                                    <version>${apispec.version}</version>
+                                    <includes>openapi/**</includes>
+                                    <outputDirectory>${apispec.dir}</outputDirectory>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 2. Two executions of the same `spring` generator -->
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator.version}</version>
+                <configuration>
+                    <!-- shared by both executions -->
+                    <generatorName>spring</generatorName>
+                    <modelNameSuffix>Dto</modelNameSuffix>
+                    <generateSupportingFiles>false</generateSupportingFiles>
+                    <generateApiTests>false</generateApiTests>
+                    <generateModelTests>false</generateModelTests>
+                </configuration>
+                <executions>
+
+                    <!-- 2a. SERVER (library=spring-boot): the API gym-svc IMPLEMENTS -->
+                    <execution>
+                        <id>gym-server</id>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${apispec.dir}/openapi/gym-api.yaml</inputSpec>
+                            <output>${project.build.directory}/generated-sources/gym-server</output>
+                            <library>spring-boot</library>
+                            <apiPackage>com.tokenkeepers.gym.api</apiPackage>
+                            <modelPackage>com.tokenkeepers.gym.api.model</modelPackage>
+                            <configOptions>
+                                <interfaceOnly>true</interfaceOnly>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <useTags>true</useTags>
+                                <skipDefaultInterface>true</skipDefaultInterface>
+                                <openApiNullable>false</openApiNullable>
+                                <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
+                                <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
+                                <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+
+                    <!-- 2b. CLIENT (library=spring-http-interface): the API gym-svc CALLS -->
+                    <execution>
+                        <id>analytics-client</id>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${apispec.dir}/openapi/analytics-api.yaml</inputSpec>
+                            <output>${project.build.directory}/generated-sources/analytics-client</output>
+                            <library>spring-http-interface</library>
+                            <apiPackage>com.tokenkeepers.gym.client.analytics</apiPackage>
+                            <modelPackage>com.tokenkeepers.gym.client.analytics.model</modelPackage>
+                            <configOptions>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <useTags>true</useTags>
+                                <openApiNullable>false</openApiNullable>
+                                <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
+                                <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
+                                <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

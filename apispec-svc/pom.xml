@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        API CATALOGUE. This is NOT a running service: it has no Java code and no port.
+        It is a versioned jar that contains only OpenAPI YAML files:
+
+            openapi/common.yaml          shared schemas (Action, ErrorResponse, error responses)
+            openapi/gym-api.yaml         implemented by gym-svc
+            openapi/analytics-api.yaml   implemented by analytics-svc, called by gym-svc
+
+        `mvn install` publishes it to ~/.m2/repository/com/tokenkeepers/apispec-svc/<version>/
+        All specs share ONE version: any change to any spec means a new catalogue release.
+    -->
+    <groupId>com.tokenkeepers</groupId>
+    <artifactId>apispec-svc</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+</project>
