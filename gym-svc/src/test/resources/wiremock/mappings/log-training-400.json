@@ -1,0 +1,32 @@
+{
+  "name": "analytics POST /training-logs -> 400",
+  "request": {
+    "method": "POST",
+    "url": "/training-logs",
+    "headers": {
+      "Content-Type": {
+        "contains": "application/json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": {
+          "trainerId": "trainer-rejected",
+          "action": "remove",
+          "datetime": "2026-12-01T18:00:00Z",
+          "duration": 60
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "code": "INSUFFICIENT_MINUTES",
+      "message": "Cannot remove 60 minutes: trainer trainer-rejected has only 0 minutes in 2026-12"
+    }
+  }
+}

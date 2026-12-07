@@ -95,6 +95,33 @@ curl -s -X POST localhost:8081/trainings -H 'Content-Type: application/json' \
 #   cd analytics-svc && mvn spring-boot:run -Dspring-boot.run.arguments=--analytics.maintenance-mode=true
 ```
 
+## Integration tests (gym-svc)
+
+```bash
+cd gym-svc && mvn verify     # integration tests (*IT) run here, via Failsafe; needs Docker
+```
+
+`TrainingIT` starts the real gym-svc against two Testcontainers:
+
+* **Postgres** (`@ServiceConnection`): the real Flyway migration runs, and the test counts the rows afterwards.
+* **WireMock** in place of analytics-svc. Its stubs are plain JSON, one file per scenario, in
+  `src/test/resources/wiremock/mappings/`. The test reads gym-svc's request and expected response from
+  `src/test/resources/scenarios/<scenario>/`.
+
+| trainerId | analytics (WireMock) returns | gym-svc returns | rows stored |
+|---|---|---|---|
+| `trainer-ok` | 200 | 200 | 1 |
+| `trainer-rejected` | 400 | 400 `ANALYTICS_REJECTED` | 0 (rolled back) |
+| `trainer-broken` | 500 | 500 `ANALYTICS_ERROR` | 0 (rolled back) |
+| `trainer-unavailable` | 503 | 503 `ANALYTICS_UNAVAILABLE` | 0 (rolled back) |
+
+Talking points:
+
+* Each stub matches the **exact** body gym-svc must send (`equalToJson`). If gym-svc sends something else, no stub
+  matches, WireMock answers 404, and the test fails. Try it: change YOGA to 61 minutes in `TrainingDurations`.
+* The rollback is checked against a real Postgres, not an in-memory database that behaves differently.
+* Spring Boot ignores `compose.yaml` during tests, so local-dev Postgres and Testcontainers do not clash.
+
 ## Versioning exercises
 
 **Additive change (1.0.0 → 1.1.0).** Add an optional field `note` (string) to `CreateTrainingRequest`, bump

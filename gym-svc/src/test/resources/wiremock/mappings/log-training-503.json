@@ -1,0 +1,32 @@
+{
+  "name": "analytics POST /training-logs -> 503",
+  "request": {
+    "method": "POST",
+    "url": "/training-logs",
+    "headers": {
+      "Content-Type": {
+        "contains": "application/json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": {
+          "trainerId": "trainer-unavailable",
+          "action": "add",
+          "datetime": "2026-12-01T18:00:00Z",
+          "duration": 60
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "code": "MAINTENANCE",
+      "message": "analytics-svc is in maintenance mode"
+    }
+  }
+}

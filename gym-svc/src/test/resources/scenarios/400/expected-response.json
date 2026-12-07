@@ -1,0 +1,4 @@
+{
+  "code": "ANALYTICS_REJECTED",
+  "message": "analytics-svc: Cannot remove 60 minutes: trainer trainer-rejected has only 0 minutes in 2026-12"
+}
