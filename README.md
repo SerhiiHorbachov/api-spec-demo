@@ -22,11 +22,12 @@
 | Generator | `spring`, libraries `spring-boot` + `spring-http-interface` | `spring`, library `spring-boot` |
 | Model names | `...Dto` (`modelNameSuffix=Dto`) | `...Dto` |
 
-Requirements: JDK 21, Maven 3.9 or later.
+Requirements: JDK 21, Maven 3.9 or later, Docker (gym-svc stores trainings in Postgres).
 
 ## Business logic
 
-* **gym-svc** `POST /trainings` looks up the training duration and forwards it to analytics-svc.
+* **gym-svc** `POST /trainings` looks up the training duration, stores the training in Postgres (`trainings` table)
+  and forwards it to analytics-svc. Both happen in one transaction: if analytics-svc fails, nothing is stored.
 
   | trainingType | YOGA | BJJ | UPPER_BODY | LOWER_BODY | CORE |
   |---|---|---|---|---|---|
@@ -57,8 +58,11 @@ ls ~/.m2/repository/com/tokenkeepers/apispec-svc/1.0.0/
 # 2. Terminal 1
 cd analytics-svc && mvn spring-boot:run
 
-# 3. Terminal 2
+# 3. Terminal 2 (starts Postgres from gym-svc/compose.yaml automatically, Flyway creates the schema)
 cd gym-svc && mvn spring-boot:run
+
+# Look at the stored trainings
+cd gym-svc && docker compose exec postgres psql -U gym -c 'select * from trainings'
 ```
 
 Look at `target/generated-sources/` in both services: nobody wrote that code.
