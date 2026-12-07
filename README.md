@@ -22,7 +22,8 @@
 | Generator | `spring`, libraries `spring-boot` + `spring-http-interface` | `spring`, library `spring-boot` |
 | Model names | `...Dto` (`modelNameSuffix=Dto`) | `...Dto` |
 
-Requirements: JDK 21, Maven 3.9 or later, Docker (gym-svc stores trainings in Postgres).
+Requirements: JDK 21 and Docker (gym-svc stores trainings in Postgres). Maven does not need to be installed: each service
+has a Maven Wrapper (`./mvnw`, `mvnw.cmd` on Windows) that downloads the pinned Maven 3.9.16 on first use.
 
 ## Business logic
 
@@ -52,14 +53,14 @@ enforces them; there is no hand-written validation code.
 
 ```bash
 # 1. Publish the API catalogue to the local Maven repository
-cd apispec-svc && mvn clean install && cd ..
+cd apispec-svc && ./mvnw clean install && cd ..
 ls ~/.m2/repository/com/tokenkeepers/apispec-svc/1.0.0/
 
 # 2. Terminal 1
-cd analytics-svc && mvn spring-boot:run
+cd analytics-svc && ./mvnw spring-boot:run
 
 # 3. Terminal 2 (starts Postgres from gym-svc/compose.yaml automatically, Flyway creates the schema)
-cd gym-svc && mvn spring-boot:run
+cd gym-svc && ./mvnw spring-boot:run
 
 # Look at the stored trainings
 cd gym-svc && docker compose exec postgres psql -U gym -c 'select * from trainings'
@@ -92,13 +93,13 @@ curl -s -X POST localhost:8081/trainings -H 'Content-Type: application/json' \
 
 # 503: stop analytics-svc (Ctrl+C) and repeat the first request
 # 503 from analytics itself: restart it with maintenance mode
-#   cd analytics-svc && mvn spring-boot:run -Dspring-boot.run.arguments=--analytics.maintenance-mode=true
+#   cd analytics-svc && ./mvnw spring-boot:run -Dspring-boot.run.arguments=--analytics.maintenance-mode=true
 ```
 
 ## Integration tests (gym-svc)
 
 ```bash
-cd gym-svc && mvn verify     # integration tests (*IT) run here, via Failsafe; needs Docker
+cd gym-svc && ./mvnw verify   # integration tests (*IT) run here, via Failsafe; needs Docker
 ```
 
 `TrainingIT` starts the real gym-svc against two Testcontainers:
@@ -125,7 +126,7 @@ Talking points:
 ## Versioning exercises
 
 **Additive change (1.0.0 → 1.1.0).** Add an optional field `note` (string) to `CreateTrainingRequest`, bump
-`<version>` in `apispec-svc/pom.xml`, `mvn clean install`. Move only gym-svc to `1.1.0`. analytics-svc stays on 1.0.0 and
+`<version>` in `apispec-svc/pom.xml`, `./mvnw clean install`. Move only gym-svc to `1.1.0`. analytics-svc stays on 1.0.0 and
 nothing breaks.
 
 **Adding an enum value, e.g. `PILATES` (MINOR?).** Release it, move gym-svc to the new version: it compiles, but a
